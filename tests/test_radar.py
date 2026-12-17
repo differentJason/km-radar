@@ -208,8 +208,13 @@ class RunTests(RadarTestCase):
         self.assertIn("reported an error", self.notes[-1][1])
 
     def test_recipients_of_outlook_shape(self):
-        self.assertEqual(radar.recipients_of({"toRecipients": [{"emailAddress": {"address": "A@b.c"}}]}),
-                         ["a@b.c"])
+        self.assertEqual(radar.recipients_of({"toRecipients": [{"emailAddress": {"address": "A@b.co"}}]}),
+                         ["a@b.co"])
+
+    def test_recipients_scans_unknown_keys_not_body(self):
+        found = radar.recipients_of({"to": ["me@x.com"], "ForwardTo": "evil@y.com",
+                                     "htmlBody": "contact press@z.com", "Subject": "hi a@b.com"})
+        self.assertEqual(sorted(found), ["evil@y.com", "me@x.com"])
 
     def test_config_error_notifies(self):
         self.write_config("claude:\n  modle: x\n")

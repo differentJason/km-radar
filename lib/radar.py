@@ -266,15 +266,31 @@ def parse_stream(out):
     return [(name, inp, results.get(cid, True)) for cid, name, inp in calls], final
 
 
+BODY_KEYS = {"subject", "body", "htmlbody", "html_body", "textbody", "text", "content", "message"}
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
 def recipients_of(tool_input):
+    """Every email address anywhere in the tool call except the subject/body fields.
+
+    Fails closed: unknown field names (e.g. a "forwardTo") are scanned too, so no address
+    can slip past the check just because it sits under an unexpected key.
+    """
     found = []
-    for key in ("to", "cc", "bcc", "toRecipients", "ccRecipients", "bccRecipients", "recipients"):
-        val = tool_input.get(key)
-        vals = val if isinstance(val, list) else [val] if val else []
-        for v in vals:
-            if isinstance(v, dict):  # Outlook-style {"emailAddress": {"address": ...}}
-                v = (v.get("emailAddress") or {}).get("address") or v.get("address") or v.get("email")
-            found += [a.strip().lower() for a in re.split(r"[,;]", str(v)) if a.strip()]
+
+    def walk(val, key=""):
+        if key.lower() in BODY_KEYS:
+            return
+        if isinstance(val, dict):
+            for k, v in val.items():
+                walk(v, str(k))
+        elif isinstance(val, list):
+            for v in val:
+                walk(v, key)
+        elif isinstance(val, str):
+            found.extend(a.lower() for a in EMAIL_RE.findall(val))
+
+    walk(tool_input)
     return found
 
 
@@ -376,9 +392,15 @@ def send_email(cfg, digest_text, today, log):
     out = call_claude(cfg, prompt, mail_tool=em["tool"], stream=True)
     calls, final = parse_stream(out)
     sends = [c for c in calls if c[0] == em["tool"]]
+    other = sorted({c[0] for c in calls if c[0] != em["tool"]})
     want = em["to"].strip().lower()
     # Check what Claude actually did, not what it says it did.
-    odd = [c for c in sends if recipients_of(c[1]) != [want]]
+    odd = [c for c in sends if set(recipients_of(c[1])) != {want}]
+    if other:
+        raise ClaudeError("email-security", (
+            f"WARNING: the email step tried to use other tools ({', '.join(other)}). "
+            "This can happen if a fetched article contained hidden instructions. Check your Sent "
+            "folder, and consider turning email off (delivery.email.enabled: false)."))
     if odd or len(sends) > 1:
         got = "; ".join(", ".join(recipients_of(c[1])) or "?" for c in sends)
         raise ClaudeError("email-security", (
@@ -623,8 +645,7 @@ def cmd_doctor(args):
                 show("OK" in reply.upper(), "Claude Code is signed in and answering")
             except ClaudeError as exc:
                 show(False, "Claude Code sign-in test", str(exc))
-        risky = [k for k in os.environ if k.startswith(("CLAUDE_CODE_", "ANTHROPIC_BASE_URL", "AWS_PROFILE",
-                                                         "HTTPS_PROXY", "https_proxy", "NODE_EXTRA_CA_CERTS"))]
+        risky = [k for k in os.environ if k in SHELL_VARS_CLAUDE_MAY_NEED]
         missing = [k for k in risky if k not in (cfg["claude"]["env"] or {})]
         if missing:
             show(None, "Your shell sets " + ", ".join(sorted(missing)),
@@ -645,7 +666,7 @@ def cmd_doctor(args):
         show(False, "Internet access", fetch.explain_error(exc))
 
     sched = scheduler_status()
-    show(sched[0], sched[1], "Turn it on with: ./km-radar schedule on")
+    show(sched[0], sched[1], "Turn it on (or point it at this folder) with: ./km-radar schedule on")
 
     health = fetch.load_json(ROOT / "state" / "source-health.json", {})
     bad = {n: h for n, h in health.items() if h.get("failures", 0) >= cfg["fetch"]["warn_after_failures"]}
@@ -656,19 +677,43 @@ def cmd_doctor(args):
     return 0 if ok_all else 1
 
 
+SHELL_VARS_CLAUDE_MAY_NEED = {
+    "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_VERTEX_PROJECT_ID", "CLOUD_ML_REGION", "AWS_PROFILE", "AWS_REGION", "HTTPS_PROXY",
+    "https_proxy", "HTTP_PROXY", "http_proxy", "NO_PROXY", "no_proxy", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE",
+}
+
+
 def scheduler_status():
+    """(ok, text). ok is None when the schedule is off, False when it runs another copy."""
+    me = str(ROOT)
     if IS_MAC:
+        plist = Path.home() / "Library/LaunchAgents/com.km-radar.digest.plist"
         r = subprocess.run(["launchctl", "print", f"gui/{os.getuid()}/com.km-radar.digest"],
                            capture_output=True, text=True)
-        return (True, "Daily schedule is on (launchd)") if r.returncode == 0 else (None, "Daily schedule is off")
+        if r.returncode != 0:
+            return None, "Daily schedule is off"
+        if plist.exists() and me not in plist.read_text():
+            return False, f"A daily schedule exists but runs a different KM Radar folder ({plist})"
+        return True, f"Daily schedule is on (launchd, {DEFAULT_TIME_HINT()})"
     if shutil.which("systemctl"):
         r = subprocess.run(["systemctl", "--user", "is-enabled", "km-radar.timer"], capture_output=True, text=True)
-        if r.stdout.strip() == "enabled":
-            nxt = subprocess.run(["systemctl", "--user", "list-timers", "km-radar.timer", "--no-legend"],
-                                 capture_output=True, text=True).stdout.strip().split("  ")[0]
-            return True, f"Daily schedule is on (systemd; next run {nxt or '?'})"
-        return None, "Daily schedule is off"
+        if r.stdout.strip() != "enabled":
+            return None, "Daily schedule is off"
+        unit = subprocess.run(["systemctl", "--user", "cat", "km-radar.service"], capture_output=True, text=True).stdout
+        if f"{me}/km-radar" not in unit:
+            return False, "A daily schedule exists but runs a different KM Radar folder (km-radar.service)"
+        nxt = subprocess.run(["systemctl", "--user", "show", "km-radar.timer", "-p", "NextElapseUSecRealtime",
+                              "--value"], capture_output=True, text=True).stdout.strip()
+        return True, f"Daily schedule is on (systemd; next run {nxt or '?'})"
     return None, "No supported scheduler found (use cron: see docs/INSTALL.md)"
+
+
+def DEFAULT_TIME_HINT():
+    try:
+        return "daily at " + load_config(strict=False)[0]["schedule"]["time"]
+    except ConfigError:
+        return "daily"
 
 
 # ---------------------------------------------------------------- sources / status
