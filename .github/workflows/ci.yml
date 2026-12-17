@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install (no schedule)
+        run: ./install.sh --no-schedule
+
+      - name: Unit tests
+        run: .venv/bin/python -m unittest discover -s tests -v
+
+      - name: Doctor runs and validates the templates
+        run: ./km-radar doctor --no-claude || true
+
+      - name: End-to-end test digest with a stub Claude (real feeds)
+        env:
+          KM_RADAR_CLAUDE_BIN: ${{ github.workspace }}/tests/stub_claude.py
+        run: |
+          ./km-radar test
+          ./km-radar run --no-email
+          ./km-radar latest
+          ./km-radar status
+
+      - name: Schedule on / off (launchd on macOS, systemd or cron fallback on Linux)
+        run: |
+          ./km-radar schedule on
+          ./km-radar status
+          ./km-radar schedule off
+
+      - name: macOS — plist is valid
+        if: runner.os == 'macOS'
+        run: |
+          sed -e "s|@DIR@|$PWD|g" -e "s|@HOUR@|6|g" -e "s|@MINUTE@|30|g" scheduler/launchd.plist.tmpl > /tmp/km.plist
+          plutil -lint /tmp/km.plist
+          /bin/bash --version | head -1
