@@ -1,0 +1,74 @@
+# Docs site: https://differentjason.github.io/km-radar/
+# Built by .github/workflows/jekyll-gh-pages.yml from README.md, docs/ and examples/.
+# The markdown files carry no front matter (so they read cleanly on GitHub too);
+# titles and sidebar order are set here instead.
+
+title: KM Radar
+description: A daily, Claude-filtered digest of knowledge-management, docs-tooling and context-engineering news.
+url: https://differentjason.github.io
+baseurl: /km-radar
+
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+plugins:
+  - jekyll-remote-theme
+  - jekyll-relative-links      # links like docs/INSTALL.md work on the site and on GitHub
+  - jekyll-readme-index        # README.md is the home page
+  - jekyll-titles-from-headings
+
+relative_links:
+  enabled: true
+  collections: false
+
+search_enabled: true
+heading_anchors: true
+color_scheme: light
+aux_links:
+  "KM Radar on GitHub": https://github.com/differentJason/km-radar
+aux_links_new_tab: false
+gh_edit_link: true
+gh_edit_link_text: Edit this page on GitHub
+gh_edit_repository: https://github.com/differentJason/km-radar
+gh_edit_branch: main
+gh_edit_view_mode: edit
+footer_content: 'MIT license. KM Radar reads public sources only.'
+
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+  - scope: { path: "README.md" }
+    values: { title: Home, nav_order: 1, permalink: / }
+  - scope: { path: "docs/INSTALL.md" }
+    values: { title: Install, nav_order: 2 }
+  - scope: { path: "docs/CONFIGURATION.md" }
+    values: { title: Configuration, nav_order: 3 }
+  - scope: { path: "docs/TUNING.md" }
+    values: { title: Tuning, nav_order: 4 }
+  - scope: { path: "docs/TROUBLESHOOTING.md" }
+    values: { title: Troubleshooting, nav_order: 5 }
+  - scope: { path: "docs/HOW-IT-WORKS.md" }
+    values: { title: How it works, nav_order: 6 }
+  - scope: { path: "examples/focus-techdocs-glean.md" }
+    values: { title: Example focus lens, nav_order: 7 }
+
+# Code, tests and personal files are not part of the site.
+exclude:
+  - lib/
+  - tests/
+  - scheduler/
+  - templates/
+  - install.sh
+  - km-radar
+  - requirements.txt
+  - LICENSE
+  - config.yaml
+  - sources.yaml
+  - focus.md
+  - log.md
+  - state/
+  - digests/
+  - logs/
+  - .venv/
+  - .remember/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
