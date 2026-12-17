@@ -125,6 +125,12 @@ def strip_html(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def safe_link(url):
+    """Only http(s) links reach the digest: feeds are untrusted and could carry javascript: URLs."""
+    url = (url or "").strip()
+    return url if urllib.parse.urlsplit(url).scheme in ("http", "https") else ""
+
+
 def parse_date(s):
     if not s:
         return None
@@ -181,8 +187,8 @@ def parse_links(html, base_url, pattern):
     """Feedless blogs: every article link on the index page that matches `pattern`."""
     best = {}
     for href, inner in re.findall(r'<a\b[^>]*?href="([^"#?]+)"[^>]*>(.*?)</a>', html, re.S | re.I):
-        url = urllib.parse.urljoin(base_url, href)
-        if not re.search(pattern, url) or url.rstrip("/") == base_url.rstrip("/"):
+        url = safe_link(urllib.parse.urljoin(base_url, href))
+        if not url or not re.search(pattern, url) or url.rstrip("/") == base_url.rstrip("/"):
             continue
         text = strip_html(inner)
         if len(text) > len(best.get(url, "")):
@@ -299,7 +305,7 @@ def fetch_all(sources_cfg, state, opts, http=None, log=None):
                 hay = f'{it["title"]} {it["summary"]}'.lower()
                 if not any(k in hay for k in keywords):
                     continue
-            out.append({"source": name, "title": it["title"], "link": it["link"],
+            out.append({"source": name, "title": it["title"], "link": safe_link(it["link"]),
                         "date": it["date"].date().isoformat() if it["date"] else None,
                         "summary": it["summary"][:summary_chars]})
             state.seen.add(key)
