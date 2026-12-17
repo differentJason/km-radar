@@ -123,10 +123,12 @@ call at all. It counts against your normal Claude Code plan or API usage.
 
 ## Status
 
-Used daily on Linux since September 2026. The macOS path is covered by automated tests on
-macOS (CI). launchd scheduling and macOS notifications have been written for and
-reviewed, but not yet run on a real Mac. If something is off there,
-`./km-radar doctor` and [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) should point at it.
+Used daily on Linux since September 2026. On macOS, CI runs the installer, every test,
+a full run against the real feeds (with a stand-in for Claude), and turning the launchd
+schedule on and off. What CI can't show is a real signed-in Claude Code on a Mac, the
+06:30 job firing on its own, or a notification appearing on screen. If something is off
+there, `./km-radar doctor` and [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) should point
+at it.
 Issues and pull requests are welcome.
 
 MIT license.
