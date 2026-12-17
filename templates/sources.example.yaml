@@ -1,0 +1,91 @@
+# KM Radar sources. Public sources only: never add internal or employer URLs.
+#
+# Four kinds of source:
+#   feeds:  RSS or Atom. GitHub releases work too: https://github.com/OWNER/REPO/releases.atom
+#           Optional `keywords:` keeps only items whose title/summary contains one of them
+#           (case-insensitive). Use it to tame high-volume feeds.
+#   arxiv:  arXiv search queries (newest papers first). Keep them narrow: arXiv is noisy.
+#   pages:  blogs without a feed. Every new link on the index page that matches
+#           `link_pattern` (a regular expression) becomes an item. The first run only
+#           records the links already there, so you are not flooded with old posts.
+#   watch:  a single page or GitHub issue with no feed. You get one item when it changes.
+#           For a GitHub issue, use the API URL and list the `json_fields` to compare.
+#           For a web page, the visible text is compared. If it changes on every run
+#           (a clock, a counter), set `ignore_pattern` to a regex that removes that part.
+#
+# Run `./km-radar sources` to test every source without changing anything.
+
+feeds:
+  # --- Agent-friendly docs / context engineering / evals ---
+  - name: Dachary Carey (agent-friendly docs)
+    url: https://dacharycarey.com/index.xml
+  - name: Fern blog (API docs for agents)
+    url: https://buildwithfern.com/feed.xml
+  - name: Sourcegraph blog (context engineering)
+    url: https://sourcegraph.com/blog/rss.xml
+  - name: Hamel Husain (evals)
+    url: https://hamel.dev/index.xml
+  - name: Simon Willison
+    url: https://simonwillison.net/atom/everything/
+    keywords: [context, eval, llms.txt, agents.md, mcp, rag, retrieval, documentation, docs, harness, skills, markdown]
+  - name: Latent Space
+    url: https://www.latent.space/feed
+    keywords: [context, eval, mcp, rag, retrieval, harness, memory, documentation, knowledge]
+  - name: llms-txt releases
+    url: https://github.com/AnswerDotAI/llms-txt/releases.atom
+  - name: MCP spec releases
+    url: https://github.com/modelcontextprotocol/modelcontextprotocol/releases.atom
+  - name: Claude Code releases
+    url: https://github.com/anthropics/claude-code/releases.atom
+
+  # --- Docs toolchain (Backstage TechDocs / MkDocs). Delete what you don't use. ---
+  - name: Backstage blog
+    url: https://backstage.io/blog/atom.xml
+  - name: Backstage releases
+    url: https://github.com/backstage/backstage/releases.atom
+    keywords: [techdocs, search, mkdocs, zensical, ai, mcp, catalog-backend, documentation]
+  - name: mkdocs-techdocs-core releases
+    url: https://github.com/backstage/mkdocs-techdocs-core/releases.atom
+  - name: MkDocs releases
+    url: https://github.com/mkdocs/mkdocs/releases.atom
+  - name: Material for MkDocs releases
+    url: https://github.com/squidfunk/mkdocs-material/releases.atom
+  - name: Zensical releases
+    url: https://github.com/zensical/zensical/releases.atom
+
+  # --- Enterprise search (Glean). Delete if you don't use it. ---
+  - name: Glean MCP server releases
+    url: https://github.com/gleanwork/mcp-server/releases.atom
+
+arxiv:
+  - '"context engineering"'
+  - '"harness engineering"'
+  - '"agentic RAG" AND (evaluation OR enterprise)'
+  - '"llms.txt" OR "AGENTS.md"'
+  - '"enterprise search" AND (LLM OR agent) AND (evaluation OR relevance)'
+
+pages:
+  - name: Glean blog
+    url: https://www.glean.com/blog
+    link_pattern: '^https://www\.glean\.com/blog/[^/]+$'
+  - name: Anthropic engineering blog
+    url: https://www.anthropic.com/engineering
+    link_pattern: '^https://www\.anthropic\.com/engineering/[^/]+$'
+  - name: Mintlify blog
+    url: https://www.mintlify.com/blog
+    link_pattern: '^https://www\.mintlify\.com/blog/[^/]+$'
+  - name: Write the Docs blog
+    url: https://www.writethedocs.org/blog/
+    link_pattern: '^https://www\.writethedocs\.org/blog/[^/]+/$'
+
+watch:
+  - name: Glean release notes
+    url: https://docs.glean.com/release-notes
+    note: Glean publishes no release-notes feed; open the page to see what was added.
+  - name: Glean developer changelog
+    url: https://developers.glean.com/changelog
+    note: API / MCP / SDK changes.
+  - name: "Backstage RFC #33990: Zensical as the TechDocs engine"
+    url: https://api.github.com/repos/backstage/backstage/issues/33990
+    link: https://github.com/backstage/backstage/issues/33990
+    json_fields: [state, comments, updated_at]

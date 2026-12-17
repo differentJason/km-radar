@@ -1,0 +1,4 @@
+PyYAML>=6.0
+defusedxml>=0.7
+certifi>=2024.2.2
+Markdown>=3.5
