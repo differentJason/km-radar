@@ -33,8 +33,9 @@ $kr-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", menlo, consolas, mon
 .site-header { border-bottom: 1px solid $kr-border; }
 .nav-list .nav-list-item .nav-list-link {
   font-size: 0.9rem;
+  color: #a9b6c4;
   border-left: 2px solid transparent;
-  &:hover { background-image: none; background-color: rgba($kr-green, 0.06); }
+  &:hover { background-image: none; background-color: rgba($kr-green, 0.06); color: $kr-green; }
   &.active {
     color: $kr-green;
     font-weight: 600;
@@ -66,13 +67,13 @@ $kr-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", menlo, consolas, mon
   }
   h4 { color: $kr-amber; letter-spacing: 0.08em; }
 
-  a:not(.btn) {
+  a:not(.btn):not(.anchor-heading) {
     text-decoration: none;
     background-image: linear-gradient(rgba($kr-green, 0.35), rgba($kr-green, 0.35));
     background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat;
     &:hover { color: #7af0c3; background-size: 100% 2px; }
   }
-  .anchor-heading::before { content: none; }  // keep the ## markers clean
+  .anchor-heading { background-image: none; }  // the hover link icon next to headings
 
   strong { color: #eef3f8; }
 
@@ -113,10 +114,11 @@ div.language-text.highlighter-rouge::after { content: "prompt"; }
   border: 1px solid $kr-border; border-radius: 8px; box-shadow: none;
   table { border-collapse: collapse; }
   th {
+    text-align: left;
     font-family: $kr-mono; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
     color: $kr-muted; background: #0d141c;
   }
-  th, td { border-bottom: 1px solid $kr-border; border-left: 0; }
+  th, td { border-bottom: 1px solid $kr-border; border-left: 0; vertical-align: top; }
   tr:hover td { background: rgba($kr-green, 0.03); }
 }
 

@@ -43,7 +43,7 @@ permalink: /
 ## What lands in your morning
 
 <div class="kr-terminal">
-  <div class="kr-terminal-bar"><i></i><i></i><i></i><span>digests/2026-12-17.md</span></div>
+  <div class="kr-terminal-bar"><i></i><i></i><i></i><span>digests/2026-12-17.md &nbsp;·&nbsp; example, shortened</span></div>
 <pre class="kr-terminal-body"><span class="h"># KM Radar -- 2026-12-17</span>
 
 <span class="h">## Deep-dive (15 min)</span>
