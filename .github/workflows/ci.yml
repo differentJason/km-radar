@@ -3,9 +3,9 @@ name: CI
 on:
   # Docs-only changes don't need the test matrix (the docs site has its own workflow)
   push:
-    paths-ignore: ["docs/**", "examples/**", "*.md", "_config.yml", ".github/workflows/jekyll-gh-pages.yml"]
+    paths-ignore: ["docs/**", "examples/**", "*.md", "_config.yml", "_sass/**", "_includes/**", "assets/**", ".github/workflows/jekyll-gh-pages.yml"]
   pull_request:
-    paths-ignore: ["docs/**", "examples/**", "*.md", "_config.yml", ".github/workflows/jekyll-gh-pages.yml"]
+    paths-ignore: ["docs/**", "examples/**", "*.md", "_config.yml", "_sass/**", "_includes/**", "assets/**", ".github/workflows/jekyll-gh-pages.yml"]
   workflow_dispatch:
 
 jobs:

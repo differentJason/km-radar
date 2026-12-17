@@ -1,0 +1,15 @@
+// Runs before the theme's modules: fonts and layout width.
+$body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+$mono-font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
+$content-line-height: 1.7;
+
+// Wider reading column (theme default 50rem). The breakpoints depend on it, so recompute them.
+$content-width: 56rem;
+$search-results-width: $content-width - $nav-width;
+$media-queries: (
+  xs: 20rem,
+  sm: 31.25rem,
+  md: $content-width,
+  lg: $content-width + $nav-width,
+  xl: 87.5rem,
+);

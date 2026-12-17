@@ -1,0 +1,216 @@
+// KM Radar look: dark, technical, terminal accents. Loaded last, so it wins.
+$kr-green: #35e0a1;
+$kr-green-dim: #1f8f68;
+$kr-amber: #ffb547;
+$kr-border: #1f2b39;
+$kr-surface: #111923;
+$kr-muted: #7d8da0;
+$kr-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
+
+::selection { background: rgba($kr-green, 0.28); }
+
+// Faint radar grid behind the content
+.main {
+  background-image:
+    linear-gradient(rgba($kr-green, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($kr-green, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+// ---- Sidebar
+.side-bar { border-right: 1px solid $kr-border; }
+.site-title {
+  font-family: $kr-mono;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #eef3f8 !important;
+  &::before {
+    content: "";
+    width: 1.6rem; height: 1.6rem; margin-right: 0.6rem; flex-shrink: 0;
+    background: url("../images/radar.svg") center / contain no-repeat;
+  }
+}
+.site-header { border-bottom: 1px solid $kr-border; }
+.nav-list .nav-list-item .nav-list-link {
+  font-size: 0.9rem;
+  border-left: 2px solid transparent;
+  &:hover { background-image: none; background-color: rgba($kr-green, 0.06); }
+  &.active {
+    color: $kr-green;
+    font-weight: 600;
+    border-left-color: $kr-green;
+    background-image: none;
+    background-color: rgba($kr-green, 0.08);
+  }
+}
+.main-header { border-bottom: 1px solid $kr-border; }
+.aux-nav .aux-nav-list-item a { font-family: $kr-mono; font-size: 0.8rem; }
+
+// ---- Headings: terminal flavour
+.main-content {
+  h1, h2, h3 { font-family: $kr-mono; letter-spacing: -0.01em; }
+  h1 { font-size: 2.1rem; font-weight: 700; margin-bottom: 1.2rem; }
+  h1:first-of-type::after {
+    content: "";
+    display: block; width: 3rem; height: 3px; margin-top: 0.8rem;
+    background: $kr-green; border-radius: 2px;
+  }
+  h2 {
+    font-size: 1.35rem; margin-top: 2.6rem; padding-top: 1rem;
+    border-top: 1px solid $kr-border;
+    &::before { content: "## "; color: $kr-green-dim; }
+  }
+  h3 {
+    font-size: 1.05rem; margin-top: 1.8rem;
+    &::before { content: "### "; color: $kr-green-dim; }
+  }
+  h4 { color: $kr-amber; letter-spacing: 0.08em; }
+
+  a:not(.btn) {
+    text-decoration: none;
+    background-image: linear-gradient(rgba($kr-green, 0.35), rgba($kr-green, 0.35));
+    background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat;
+    &:hover { color: #7af0c3; background-size: 100% 2px; }
+  }
+  .anchor-heading::before { content: none; }  // keep the ## markers clean
+
+  strong { color: #eef3f8; }
+
+  blockquote {
+    border-left: 3px solid $kr-amber;
+    background: rgba($kr-amber, 0.05);
+    padding: 0.6rem 1rem; margin-left: 0; border-radius: 0 6px 6px 0;
+  }
+}
+
+// ---- Code
+code {
+  font-family: $kr-mono;
+  font-size: 0.85em;
+  border: 1px solid $kr-border !important;
+  border-radius: 4px;
+}
+:not(pre) > code { color: #9be9c8; background-color: rgba($kr-green, 0.07) !important; padding: 0.1em 0.35em; }
+div.highlighter-rouge, figure.highlight {
+  border: 1px solid $kr-border;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  position: relative;
+  pre.highlight, code { border: 0 !important; }
+}
+// language label, top right
+div[class*="language-"].highlighter-rouge::after {
+  position: absolute; top: 0.4rem; right: 2.8rem;
+  font-family: $kr-mono; font-size: 0.7rem; color: $kr-muted; text-transform: lowercase;
+}
+div.language-bash.highlighter-rouge::after { content: "shell"; }
+div.language-yaml.highlighter-rouge::after { content: "yaml"; }
+div.language-markdown.highlighter-rouge::after { content: "markdown"; }
+div.language-text.highlighter-rouge::after { content: "prompt"; }
+
+// ---- Tables
+.table-wrapper {
+  border: 1px solid $kr-border; border-radius: 8px; box-shadow: none;
+  table { border-collapse: collapse; }
+  th {
+    font-family: $kr-mono; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: $kr-muted; background: #0d141c;
+  }
+  th, td { border-bottom: 1px solid $kr-border; border-left: 0; }
+  tr:hover td { background: rgba($kr-green, 0.03); }
+}
+
+// ---- Buttons
+.btn { font-family: $kr-mono; font-weight: 600; border-radius: 6px; box-shadow: none; }
+.btn-primary { background-image: none; color: #04140d; background-color: $kr-green; &:hover { background-color: #5ef0b8; } }
+.btn-outline { color: $kr-green; box-shadow: inset 0 0 0 1px $kr-green-dim; background: transparent; }
+
+// ---- Search
+.search-input-wrap { border-bottom: 1px solid $kr-border; }
+.search-input { font-family: $kr-mono; font-size: 0.85rem; }
+
+// ---- Footer
+.site-footer { font-family: $kr-mono; font-size: 0.75rem; color: $kr-muted; }
+
+// =====================================================================
+// Landing page (index.md)
+// =====================================================================
+.kr-hero {
+  display: grid; grid-template-columns: 1fr 220px; gap: 2rem; align-items: center;
+  padding: 1.5rem 0 2rem;
+  @media (max-width: 50rem) { grid-template-columns: 1fr; .kr-scope { display: none; } }
+}
+.kr-eyebrow {
+  font-family: $kr-mono; font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: $kr-green;
+}
+.main-content .kr-hero h1 {
+  font-size: 2.6rem; line-height: 1.15; margin: 0.4rem 0 1rem;
+  &::after { content: none; }
+}
+.kr-lede { font-size: 1.15rem; color: #c3cfdb; max-width: 34rem; }
+.kr-actions { margin-top: 1.4rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+// Radar scope with a rotating sweep
+.kr-scope {
+  position: relative; width: 220px; height: 220px; border-radius: 50%;
+  border: 1px solid rgba($kr-green, 0.45);
+  background:
+    radial-gradient(circle, transparent 32%, rgba($kr-green, 0.18) 32.5%, transparent 33.5%),
+    radial-gradient(circle, transparent 65%, rgba($kr-green, 0.18) 65.5%, transparent 66.5%),
+    linear-gradient(rgba($kr-green, 0.15), rgba($kr-green, 0.15)) center / 1px 100% no-repeat,
+    linear-gradient(rgba($kr-green, 0.15), rgba($kr-green, 0.15)) center / 100% 1px no-repeat,
+    radial-gradient(circle, #0f1c18, #0a0e14 70%);
+  box-shadow: 0 0 40px rgba($kr-green, 0.12), inset 0 0 30px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  &::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba($kr-green, 0.45), rgba($kr-green, 0) 70deg, transparent 360deg);
+    animation: kr-sweep 4s linear infinite;
+  }
+  .kr-blip {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    background: $kr-green; box-shadow: 0 0 10px $kr-green;
+    animation: kr-blip 4s ease-out infinite;
+    &.amber { background: $kr-amber; box-shadow: 0 0 10px $kr-amber; }
+  }
+}
+@keyframes kr-sweep { to { transform: rotate(360deg); } }
+@keyframes kr-blip { 0%, 60% { opacity: 0.15; } 70% { opacity: 1; } 100% { opacity: 0.15; } }
+@media (prefers-reduced-motion: reduce) {
+  .kr-scope::before, .kr-scope .kr-blip { animation: none; }
+}
+
+.kr-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 2rem;
+  @media (max-width: 50rem) { grid-template-columns: 1fr; }
+}
+.kr-card {
+  border: 1px solid $kr-border; border-radius: 10px; padding: 1rem 1.1rem;
+  background: linear-gradient(180deg, $kr-surface, #0c131b);
+  .kr-card-tag { font-family: $kr-mono; font-size: 0.72rem; color: $kr-green; letter-spacing: 0.1em; }
+  .kr-card-title { font-family: $kr-mono; font-weight: 700; color: #eef3f8; margin: 0.3rem 0 0.4rem; }
+  p { font-size: 0.92rem; margin: 0; color: #a9b6c4; }
+}
+
+// Sample digest rendered as a terminal window
+.kr-terminal {
+  border: 1px solid $kr-border; border-radius: 10px; overflow: hidden; margin: 1rem 0 2rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  .kr-terminal-bar {
+    display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.8rem;
+    background: #121a24; border-bottom: 1px solid $kr-border;
+    font-family: $kr-mono; font-size: 0.72rem; color: $kr-muted;
+    i { width: 10px; height: 10px; border-radius: 50%; background: #2a3646; display: inline-block; }
+    span { margin-left: 0.5rem; }
+  }
+  .kr-terminal-body {
+    margin: 0; padding: 1rem 1.2rem; background: #0b1118;
+    font-family: $kr-mono; font-size: 0.8rem; line-height: 1.65; color: #c3cfdb; white-space: pre-wrap;
+    .h { color: #eef3f8; font-weight: 700; }
+    .act { color: $kr-amber; font-weight: 700; }
+    .watch { color: #6cb6ff; font-weight: 700; }
+    .link { color: $kr-green; }
+    .dim { color: $kr-muted; }
+  }
+}

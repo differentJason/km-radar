@@ -1,0 +1,33 @@
+// KM Radar: dark "radar screen" scheme. Selected by `color_scheme: kmradar` in _config.yml.
+// Loaded after the theme's light scheme, so every color the theme uses is set here.
+
+$kr-bg: #0a0e14;
+$kr-sidebar: #0c121a;
+$kr-surface: #111923;
+$kr-surface-2: #16212d;
+$kr-border: #1f2b39;
+$kr-text: #c3cfdb;
+$kr-muted: #7d8da0;
+$kr-heading: #eef3f8;
+$kr-green: #35e0a1;   // radar phosphor
+$kr-green-dim: #1f8f68;
+$kr-amber: #ffb547;   // ACT / highlights
+
+$color-scheme: dark;
+$body-background-color: $kr-bg;
+$body-heading-color: $kr-heading;
+$body-text-color: $kr-text;
+$link-color: $kr-green;
+$nav-child-link-color: $kr-muted;
+$sidebar-color: $kr-sidebar;
+$base-button-color: $kr-surface-2;
+$btn-primary-color: #0f8a60;
+$code-background-color: #0d141c;
+$code-linenumber-color: $kr-muted;
+$feedback-color: darken($kr-sidebar, 2%);
+$table-background-color: $kr-surface;
+$search-background-color: $kr-surface;
+$search-result-preview-color: $kr-muted;
+$border-color: $kr-border;
+
+@import "./vendor/accessible-pygments/github-dark";

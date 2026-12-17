@@ -7,7 +7,10 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "README.md"
+      - "index.md"
+      - "_sass/**"
+      - "_includes/**"
+      - "assets/**"
       - "docs/**"
       - "examples/**"
       - "_config.yml"

@@ -1,5 +1,6 @@
 # Docs site: https://differentjason.github.io/km-radar/
-# Built by .github/workflows/jekyll-gh-pages.yml from README.md, docs/ and examples/.
+# Built by .github/workflows/jekyll-gh-pages.yml from index.md, docs/ and examples/.
+# Look: _sass/color_schemes/kmradar.scss (colors), _sass/custom/ (fonts, layout, CSS).
 # The markdown files carry no front matter (so they read cleanly on GitHub too);
 # titles and sidebar order are set here instead.
 
@@ -12,7 +13,6 @@ remote_theme: just-the-docs/just-the-docs@v0.12.0
 plugins:
   - jekyll-remote-theme
   - jekyll-relative-links      # links like docs/INSTALL.md work on the site and on GitHub
-  - jekyll-readme-index        # README.md is the home page
   - jekyll-titles-from-headings
 
 relative_links:
@@ -21,7 +21,7 @@ relative_links:
 
 search_enabled: true
 heading_anchors: true
-color_scheme: light
+color_scheme: kmradar
 aux_links:
   "KM Radar on GitHub": https://github.com/differentJason/km-radar
 aux_links_new_tab: false
@@ -35,8 +35,6 @@ footer_content: 'MIT license. KM Radar reads public sources only.'
 defaults:
   - scope: { path: "" }
     values: { layout: default }
-  - scope: { path: "README.md" }
-    values: { title: Home, nav_order: 1, permalink: / }
   - scope: { path: "docs/INSTALL.md" }
     values: { title: Install, nav_order: 2 }
   - scope: { path: "docs/CONFIGURATION.md" }
@@ -50,8 +48,10 @@ defaults:
   - scope: { path: "examples/focus-techdocs-glean.md" }
     values: { title: Example focus lens, nav_order: 7 }
 
-# Code, tests and personal files are not part of the site.
+# Code, tests and personal files are not part of the site. README.md is for GitHub;
+# the site's home page is index.md.
 exclude:
+  - README.md
   - lib/
   - tests/
   - scheduler/
