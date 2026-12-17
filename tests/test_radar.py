@@ -102,6 +102,8 @@ class RunTests(RadarTestCase):
         self.assertIn("I care about MCP.", prompt)
         self.assertIn("at most 8 items", prompt)
         self.assertIn("Deep-dive", prompt)
+        self.assertIn("--tools  --strict-mcp-config", prompt)  # no tools, no MCP for triage
+        self.assertIn("untrusted text", prompt)
 
     def test_dry_run_saves_nothing(self):
         self.assertEqual(self.run_radar("--dry"), 0)
@@ -137,7 +139,7 @@ class RunTests(RadarTestCase):
     def test_timeout(self):
         os.environ["STUB_MODE"] = "hang"
         orig = radar.call_claude
-        radar.call_claude = lambda cfg, prompt, allowed_tools="", timeout_s=None: orig(cfg, prompt, allowed_tools, 2)
+        radar.call_claude = lambda cfg, prompt, **kw: orig(cfg, prompt, **{**kw, "timeout_s": 2})
         try:
             self.assertEqual(self.run_radar(), 1)
         finally:
@@ -177,7 +179,7 @@ class RunTests(RadarTestCase):
         self.assertIn("--allowedTools mcp__mail__send", log)
         self.assertIn("htmlBody", log)
         self.assertIn('<a href="https://example.com/v2">', log)
-        self.assertIn("email: SENT msg-123", (self.tmp / "logs").joinpath(
+        self.assertIn("email: sent to me@example.com", (self.tmp / "logs").joinpath(
             sorted(p.name for p in (self.tmp / "logs").glob("*.log"))[-1]).read_text())
 
     def test_email_tool_missing(self):
@@ -188,6 +190,26 @@ class RunTests(RadarTestCase):
         self.assertIsNotNone(self.digest())  # digest kept even though email failed
         self.assertIn("https://example.com/v2", self.seen())
         self.assertIn("not available", self.notes[-1][1])
+
+    def email_config(self):
+        self.write_config("delivery:\n  email:\n    enabled: true\n    to: Me@Example.com\n"
+                          "    tool: mcp__mail__send\n")
+
+    def test_email_unexpected_recipient_is_flagged(self):
+        os.environ["STUB_MODE"] = "wrongto"
+        self.email_config()
+        self.assertEqual(self.run_radar(), 3)
+        self.assertIn("attacker@evil.example", self.notes[-1][1])
+
+    def test_email_tool_error(self):
+        os.environ["STUB_MODE"] = "toolerror"
+        self.email_config()
+        self.assertEqual(self.run_radar(), 3)
+        self.assertIn("reported an error", self.notes[-1][1])
+
+    def test_recipients_of_outlook_shape(self):
+        self.assertEqual(radar.recipients_of({"toRecipients": [{"emailAddress": {"address": "A@b.c"}}]}),
+                         ["a@b.c"])
 
     def test_config_error_notifies(self):
         self.write_config("claude:\n  modle: x\n")

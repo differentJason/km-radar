@@ -1,0 +1,80 @@
+# KM Radar settings. Every setting is optional: delete a line to use the default shown.
+# After editing, run `./km-radar doctor` to check this file.
+# If you change schedule.time, run `./km-radar schedule on` again to apply it.
+
+claude:
+  # Where Claude Code is. "auto" searches the usual install locations, which also works
+  # when the scheduler runs with a bare PATH. Otherwise give the output of `command -v claude`.
+  bin: auto
+  # Model for the digest and the email step: sonnet (default), opus (better, slower, costs
+  # more) or haiku (cheapest). A full model id works too.
+  model: sonnet
+  # Stop Claude if one call takes longer than this. Nothing is lost; the next run retries.
+  timeout_minutes: 10
+  # Extra environment variables for Claude Code. Scheduled runs do NOT see variables from
+  # your shell profile, so if Claude Code needs a company proxy, a custom CA certificate,
+  # or Bedrock/Vertex settings, copy them here. Example:
+  #   HTTPS_PROXY: http://proxy.example.com:8080
+  #   NODE_EXTRA_CA_CERTS: ~/certs/company-root.pem
+  #   CLAUDE_CODE_USE_BEDROCK: "1"
+  #   AWS_PROFILE: my-profile
+  # Avoid putting API keys here; this file is plain text.
+  env: {}
+
+schedule:
+  # Daily run time, 24-hour clock, your local time. If the computer is asleep or off at
+  # that time, the run happens when it wakes up.
+  time: "06:30"
+
+files:
+  # Your focus lens and source list, relative to this folder.
+  focus: focus.md
+  sources: sources.yaml
+
+fetch:
+  # Ignore feed items older than this many days. It also stops the first run from
+  # flooding you with old posts.
+  max_age_days: 3
+  # How much of each item's summary Claude sees (characters).
+  summary_chars: 700
+  # Seconds between arXiv queries. arXiv refuses fast bursts (HTTP 406); 8 is safe.
+  arxiv_spacing_seconds: 8
+  # Papers returned per arXiv query.
+  arxiv_max_results: 15
+  # Seconds to wait for a site before giving up on it for this run.
+  request_timeout: 20
+  # Warn in the digest after a source fails this many runs in a row.
+  warn_after_failures: 3
+  # Company network? Proxy for fetching feeds, e.g. http://proxy.example.com:8080
+  proxy: ""
+  # Company network that inspects HTTPS? Path to your company's root certificate (.pem).
+  ca_bundle: ""
+
+digest:
+  # Most items listed in one digest.
+  max_items: 8
+  # Start the digest with one "read this in full" pick.
+  deep_dive: true
+  # On days with nothing new, skip Claude (costs nothing) and don't notify or email.
+  skip_empty_days: true
+
+delivery:
+  # Desktop notification when the digest is ready (or when something needs your attention).
+  notify: true
+  # Open the digest file after each run.
+  open: false
+  email:
+    # Email needs a mail connector on your Claude account (for example Gmail at
+    # claude.ai -> Settings -> Connectors). See docs/CONFIGURATION.md -> "Email".
+    enabled: false
+    to: ""
+    # The connector's send tool, e.g. mcp__claude_ai_Gmail__send_message
+    tool: ""
+    # html (formatted) or text (plain; markdown symbols show as-is)
+    format: html
+    # {date} is replaced with today's date.
+    subject: "KM Radar {date}"
+
+retention:
+  # Delete run logs older than this many days (0 = keep forever). Digests are never deleted.
+  logs_days: 30
