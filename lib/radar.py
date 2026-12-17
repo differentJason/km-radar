@@ -267,28 +267,42 @@ def parse_stream(out):
 
 
 BODY_KEYS = {"subject", "body", "htmlbody", "html_body", "textbody", "text", "content", "message"}
-EMAIL_RE = re.compile(r"[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def is_recipient_key(k):
+    return k in ("to", "cc", "bcc", "address", "email", "emailaddress") or "recipient" in k
 
 
 def recipients_of(tool_input):
-    """Every email address anywhere in the tool call except the subject/body fields.
+    """Every address-like value anywhere in the tool call, failing closed.
 
-    Fails closed: unknown field names (e.g. a "forwardTo") are scanned too, so no address
-    can slip past the check just because it sits under an unexpected key.
+    - Nested dicts and lists are always searched, whatever their key.
+    - Only plain-text subject/body fields are skipped.
+    - In recipient fields (to, cc, bcc, *recipients, address, email) every non-empty entry
+      counts, even one that doesn't look like a valid address.
+    - In any other field, any token containing "@" counts.
     """
     found = []
 
     def walk(val, key=""):
-        if key.lower() in BODY_KEYS:
-            return
+        k = key.lower()
         if isinstance(val, dict):
-            for k, v in val.items():
-                walk(v, str(k))
+            for kk, v in val.items():
+                walk(v, str(kk))
         elif isinstance(val, list):
             for v in val:
                 walk(v, key)
         elif isinstance(val, str):
-            found.extend(a.lower() for a in EMAIL_RE.findall(val))
+            if k in BODY_KEYS:
+                return
+            if is_recipient_key(k):
+                for tok in re.split(r"[,;]", val):
+                    tok = tok.strip()
+                    m = re.fullmatch(r'[^<>]*<([^<>]+)>', tok)  # "Name <a@b.c>"
+                    if tok:
+                        found.append((m.group(1) if m else tok).strip().lower())
+            else:
+                found.extend(t.strip("\"'()[]").lower() for t in re.split(r"[\s,;<>]+", val) if "@" in t)
 
     walk(tool_input)
     return found

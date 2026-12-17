@@ -216,6 +216,14 @@ class RunTests(RadarTestCase):
                                      "htmlBody": "contact press@z.com", "Subject": "hi a@b.com"})
         self.assertEqual(sorted(found), ["evil@y.com", "me@x.com"])
 
+    def test_recipients_fail_closed(self):
+        # nested under a body-like key, odd formats, display names
+        found = radar.recipients_of({"to": "Me <me@x.com>", "message": {"to": ["evil@y"]},
+                                     "extra": "send to evil(at)y.com or x@@weird"})
+        self.assertIn("evil@y", found)
+        self.assertIn("me@x.com", found)
+        self.assertIn("x@@weird", found)
+
     def test_config_error_notifies(self):
         self.write_config("claude:\n  modle: x\n")
         self.assertEqual(self.run_radar(), 1)
