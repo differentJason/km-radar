@@ -223,6 +223,8 @@ class RunTests(RadarTestCase):
         self.assertIn("evil@y", found)
         self.assertIn("me@x.com", found)
         self.assertIn("x@@weird", found)
+        sneaky = radar.recipients_of({"to": '"evil@y.com" <me@x.com>'})
+        self.assertNotEqual(set(sneaky), {"me@x.com"})
 
     def test_config_error_notifies(self):
         self.write_config("claude:\n  modle: x\n")

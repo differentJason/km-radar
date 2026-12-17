@@ -298,9 +298,13 @@ def recipients_of(tool_input):
             if is_recipient_key(k):
                 for tok in re.split(r"[,;]", val):
                     tok = tok.strip()
-                    m = re.fullmatch(r'[^<>]*<([^<>]+)>', tok)  # "Name <a@b.c>"
-                    if tok:
-                        found.append((m.group(1) if m else tok).strip().lower())
+                    if not tok:
+                        continue
+                    m = re.fullmatch(r'([^<>]*)<([^<>]+)>', tok)  # "Name <a@b.c>"
+                    if m and "@" not in m.group(1):
+                        found.append(m.group(2).strip().lower())
+                    else:  # anything unusual: the whole entry must equal the address
+                        found.append(tok.lower())
             else:
                 found.extend(t.strip("\"'()[]").lower() for t in re.split(r"[\s,;<>]+", val) if "@" in t)
 
