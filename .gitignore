@@ -1,0 +1,14 @@
+# Your personal files (created by install.sh from templates/)
+config.yaml
+sources.yaml
+focus.md
+log.md
+# Runtime data
+state/
+digests/
+logs/
+.venv/
+__pycache__/
+*.pyc
+.remember/
+.DS_Store
